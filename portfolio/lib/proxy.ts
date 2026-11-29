@@ -8,9 +8,7 @@ export async function proxy(
 ) {
   if (!allowed)
     return Response.json({ error: "Endpoint not found." }, { status: 404 });
-  const origin = process.env.APP_URL
-    ? new URL(process.env.APP_URL).origin
-    : new URL(request.url).origin;
+  const origin = new URL(request.url).origin;
   const writing = !["GET", "HEAD"].includes(request.method);
   if (writing && request.headers.get("origin") !== origin)
     return Response.json(
