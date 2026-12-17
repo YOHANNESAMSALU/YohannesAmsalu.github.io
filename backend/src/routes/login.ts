@@ -1,6 +1,6 @@
 import { adminConfigured, validCredentials, createSession } from "../auth.js";
 import { rateLimit } from "../db.js";
-import { readJson, sameOrigin, rateKey } from "../http.js";
+import { readJson, sameOrigin, rateKey, isStudioRequest } from "../http.js";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   if (!sameOrigin(request))
@@ -39,8 +39,10 @@ export async function POST(request: Request) {
         { error: "Username or password is incorrect." },
         { status: 401 },
       );
-    const cookie = await createSession(admin);
-    return Response.json({ ok: true }, { headers: { "Set-Cookie": cookie } });
+    const session = await createSession(admin);
+    const native = isStudioRequest(request);
+    return Response.json(native ? { ok: true, token: session.token } : { ok: true },
+      { headers: native ? {} : { "Set-Cookie": session.cookie } });
   } catch {
     return Response.json(
       { error: "Unable to sign in. Check your input and try again." },

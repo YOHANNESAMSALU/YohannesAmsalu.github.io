@@ -18,3 +18,7 @@ Use the `admin_users` table in Workbench to change the username. To reset the pa
 For TiDB, set `DATABASE_SSL="true"`. Set `DATABASE_SSL_CA` to a CA certificate path when the cluster requires one, or set `DATABASE_SSL_CA_PEM` to the certificate text with escaped newlines. TLS certificate verification remains enabled. Set `ADMIN_ORIGIN` and `PORTFOLIO_ORIGIN` to the exact deployed frontend origins.
 
 Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` on the backend. Authenticated project image uploads are limited to 5 MB and sent to Cloudinary from the backend. The admin saves the returned secure URL in `portfolio_content`.
+
+The Flutter Android/Linux admin app connects directly to this API. Native requests send `X-Portfolio-Client: native` without a browser `Origin`; login returns a bearer session token for those requests. The token uses the same 12-hour session table and password invalidation as web sessions. The Next.js Admin uses the configured `ADMIN_ORIGIN` and cookie flow. Serve the backend over HTTPS outside local development.
+
+Flutter web development requests from localhost receive CORS headers and use the bearer session flow. For a deployed Flutter web build, set `WEB_STUDIO_ORIGIN` to its exact origin. The existing Next.js Admin continues to use its cookie flow.

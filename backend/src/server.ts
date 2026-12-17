@@ -2,6 +2,7 @@ import "./env.js";
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { route } from "./router.js";
+import { studioWebOrigin } from "./http.js";
 import { checkDatabase, closeDatabase } from "./db.js";
 
 const port = Number(process.env.PORT || 4000);
@@ -24,6 +25,19 @@ const server = createServer(
           incoming.socket.remoteAddress || "unknown",
         );
       const method = incoming.method || "GET";
+      const origin = headers.get("origin");
+      const browserStudio = studioWebOrigin(origin);
+      if (method === "OPTIONS" && browserStudio) {
+        outgoing.writeHead(204, {
+          "Access-Control-Allow-Origin": origin!,
+          "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, OPTIONS",
+          "Access-Control-Allow-Headers": "authorization, content-type, x-portfolio-client",
+          "Access-Control-Max-Age": "600",
+          Vary: "Origin",
+        });
+        outgoing.end();
+        return;
+      }
       const request = new Request(
         new URL(incoming.url || "/", `http://localhost:${port}`),
         {
@@ -46,6 +60,10 @@ const server = createServer(
       if (cookies.length) outgoing.setHeader("Set-Cookie", cookies);
       outgoing.setHeader("Cache-Control", "no-store");
       outgoing.setHeader("X-Content-Type-Options", "nosniff");
+      if (browserStudio) {
+        outgoing.setHeader("Access-Control-Allow-Origin", origin!);
+        outgoing.setHeader("Vary", "Origin");
+      }
       outgoing.end(Buffer.from(await response.arrayBuffer()));
     } catch {
       outgoing.writeHead(500, {

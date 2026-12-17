@@ -1,5 +1,11 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.13)
+# Prefer the installed GNU compiler on systems where clang cannot link libstdc++.
+# FORCE also repairs a cached compiler from an earlier failed Flutter run.
+find_program(PORTFOLIO_GXX g++)
+if(PORTFOLIO_GXX AND NOT DEFINED ENV{CXX})
+  set(CMAKE_CXX_COMPILER "${PORTFOLIO_GXX}" CACHE FILEPATH "C++ compiler" FORCE)
+endif()
 project(runner LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
@@ -7,7 +13,7 @@ project(runner LANGUAGES CXX)
 set(BINARY_NAME "portfolio_studio")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "com.example.portfolio_studio")
+set(APPLICATION_ID "com.yohannes.portfolio_studio")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -79,7 +85,7 @@ include(flutter/generated_plugins.cmake)
 # By default, "installing" just makes a relocatable bundle in the build
 # directory.
 set(BUILD_BUNDLE_DIR "${PROJECT_BINARY_DIR}/bundle")
-if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT OR CMAKE_INSTALL_PREFIX STREQUAL "/usr/local")
   set(CMAKE_INSTALL_PREFIX "${BUILD_BUNDLE_DIR}" CACHE PATH "..." FORCE)
 endif()
 

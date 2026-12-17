@@ -1,5 +1,5 @@
 name: portfolio_studio
-description: "A new Flutter project."
+description: "Android and Linux admin app for the Yohannes portfolio."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -31,6 +31,11 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  http: ^1.6.0
+  shared_preferences: ^2.5.4
+  uuid: ^4.6.0
+  file_picker: ^10.3.10
+  url_launcher: ^6.3.2
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

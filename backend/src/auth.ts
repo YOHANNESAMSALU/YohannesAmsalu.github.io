@@ -32,6 +32,8 @@ export async function validCredentials(
 }
 
 function tokenFrom(request: Request) {
+  const bearer = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("authorization") || "");
+  if (bearer) return bearer[1];
   return request.headers
     .get("cookie")
     ?.split(";")
@@ -69,7 +71,7 @@ export async function createSession(admin: Admin) {
       digest(admin.password_hash),
     ],
   );
-  return cookie(token, 12 * 60 * 60);
+  return { token, cookie: cookie(token, 12 * 60 * 60) };
 }
 
 export async function destroySession(request: Request) {

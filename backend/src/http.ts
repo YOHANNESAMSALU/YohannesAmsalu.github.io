@@ -1,8 +1,25 @@
 import { createHash } from "node:crypto";
+export function studioWebOrigin(origin: string | null) {
+  if (!origin) return false;
+  const configured = process.env.WEB_STUDIO_ORIGIN;
+  if (configured && origin === new URL(configured).origin) return true;
+  if (process.env.NODE_ENV === "production") return false;
+  return /^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/.test(origin);
+}
+
+export function isStudioRequest(request: Request) {
+  if (request.headers.get("x-portfolio-client") !== "native") return false;
+  const origin = request.headers.get("origin");
+  return !origin || studioWebOrigin(origin);
+}
+
 export function sameOrigin(
   request: Request,
   audience: "admin" | "portfolio" = "admin",
 ) {
+  // Flutter clients use bearer sessions. Cross-origin browser requests
+  // require a CORS preflight from an allowed studio origin.
+  if (isStudioRequest(request)) return true;
   const expected =
     audience === "admin"
       ? process.env.ADMIN_ORIGIN
