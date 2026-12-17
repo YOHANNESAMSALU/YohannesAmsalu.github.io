@@ -6,6 +6,7 @@ import * as content from "./routes/content.js";
 import * as messages from "./routes/messages.js";
 import * as message from "./routes/message.js";
 import * as upload from "./routes/upload.js";
+import * as push from "./routes/push.js";
 export async function route(request: Request): Promise<Response> {
   const { pathname } = new URL(request.url);
   const method = request.method;
@@ -28,6 +29,9 @@ export async function route(request: Request): Promise<Response> {
     return content.GET(request);
   if (pathname === "/api/content" && method === "PUT")
     return content.PUT(request);
+  if (pathname === "/api/push/config" && method === "GET") return push.GET(request);
+  if (pathname === "/api/push/subscribe" && method === "POST") return push.POST(request);
+  if (pathname === "/api/push/unsubscribe" && method === "POST") return push.POST(request, true);
   if (pathname === "/api/messages" && method === "POST")
     return messages.POST(request);
   if (pathname === "/api/messages" && method === "GET") {
@@ -42,3 +46,4 @@ export async function route(request: Request): Promise<Response> {
     });
   return Response.json({ error: "Endpoint not found." }, { status: 404 });
 }
+

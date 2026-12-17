@@ -1,3 +1,4 @@
+import { PortfolioStandby } from "@/components/portfolio/standby";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
@@ -10,8 +11,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { projects } = await getContent();
-  const project = projects.find((p) => p.slug === slug && p.published);
+  const content = await getContent().catch(() => null);
+  if (!content) return { title: "Portfolio project" };
+  const project = content.projects.find((p) => p.slug === slug && p.published);
   return {
     title: project?.title || "Project not found",
     description: project?.summary,
@@ -23,9 +25,15 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { projects } = await getContent();
+  const content = await getContent().catch(() => null);
+  if (!content) return <PortfolioStandby retry embedded />;
+  const { projects } = content;
   const project = projects.find((p) => p.slug === slug && p.published);
   if (!project) notFound();
+  const published = projects.filter(p => p.published);
+  const index = published.findIndex(p => p.id === project.id);
+  const previous = published[index - 1];
+  const next = published[index + 1];
   return (
     <>
       <section className="container page-intro project-intro">
@@ -99,7 +107,12 @@ export default async function ProjectPage({
           </aside>
         </div>
       </section>
+      {(previous || next) && <nav className="container project-neighbors" aria-label="More projects">
+        {previous && <Link href={`/projects/${previous.slug}`} className="text-link"><ArrowLeft size={16}/> {previous.title}</Link>}
+        {next && <Link href={`/projects/${next.slug}`} className="text-link">{next.title} <ArrowUpRight size={16}/></Link>}
+      </nav>}
       <ContactBanner />
     </>
   );
 }
+

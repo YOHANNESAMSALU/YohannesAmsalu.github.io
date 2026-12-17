@@ -2770,3 +2770,10 @@ textarea {
     padding: 20px;
   }
 }
+
+/* Inquiry notification settings */
+.inquiry-notification-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; }
+.inquiry-notification-panel h3 { margin: 0 0 4px; font-size: 15px; }
+.inquiry-notification-panel p { margin: 0; font-size: 12px; }
+.inquiry-notification-panel .button { gap: 8px; padding: 10px 14px; min-height: 44px; }
+.inquiry-notification-panel > p { width: 100%; }

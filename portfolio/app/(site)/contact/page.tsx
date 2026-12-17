@@ -1,3 +1,4 @@
+import { PortfolioStandby } from "@/components/portfolio/standby";
 import { getContent } from "@/lib/content";
 import { ContactForm } from "@/components/portfolio/contact-form";
 import {
@@ -10,7 +11,9 @@ import {
 } from "lucide-react";
 export const metadata = { title: "Let’s talk" };
 export default async function Contact() {
-  const { profile } = await getContent();
+  const content = await getContent().catch(() => null);
+  if (!content) return <PortfolioStandby retry embedded />;
+  const { profile } = content;
   return (
     <section className="container contact-page">
       <div className="contact-copy">
@@ -84,3 +87,4 @@ export default async function Contact() {
     </section>
   );
 }
+

@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import type { Inquiry, PortfolioContent, Project } from "@/lib/schema";
+import { InquiryNotifications, disableInquiryPush } from "./inquiry-notifications";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type Tab = "Overview" | "Projects" | "Profile" | "Toolkit & services" | "Inbox";
@@ -122,6 +123,14 @@ export function Dashboard({
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [inboxFilter, setInboxFilter] = useState("active");
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "inbox") setTab("Inbox");
+    function onNotification(event: MessageEvent) {
+      if (event.data?.type === "STUDIO_OPEN_INBOX") setTab("Inbox");
+    }
+    navigator.serviceWorker?.addEventListener("message", onNotification);
+    return () => navigator.serviceWorker?.removeEventListener("message", onNotification);
+  }, []);
+  useEffect(() => {
     function beforeUnload(e: BeforeUnloadEvent) {
       if (dirty) e.preventDefault();
     }
@@ -215,6 +224,8 @@ export function Dashboard({
   async function logout() {
     if (dirty && !window.confirm("Leave without saving your changes?")) return;
     try {
+      // Disabling this device does not disable other subscribed devices.
+      await disableInquiryPush().catch(() => {});
       const response = await fetch("/api/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error("Unable to sign out. Try again.");
       router.replace("/login");
@@ -344,6 +355,7 @@ export function Dashboard({
             </button>
           </div>
         </header>
+        <InquiryNotifications setMessages={setMessages} visible={tab === "Overview" || tab === "Inbox"} />
         {notice && (
           <p className="notice success" role="status">
             <Check size={17} />
@@ -998,3 +1010,4 @@ export function Dashboard({
     </div>
   );
 }
+

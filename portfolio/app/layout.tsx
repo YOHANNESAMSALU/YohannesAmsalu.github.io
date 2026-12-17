@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
+import "./motion.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL!),
   title: {
@@ -39,3 +40,4 @@ export default function RootLayout({
     </html>
   );
 }
+

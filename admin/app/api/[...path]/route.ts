@@ -7,6 +7,9 @@ const routes: Record<string, string[]> = {
   "/api/content": ["GET", "PUT"],
   "/api/uploads/image": ["POST"],
   "/api/messages": ["GET"],
+  "/api/push/config": ["GET"],
+  "/api/push/subscribe": ["POST"],
+  "/api/push/unsubscribe": ["POST"],
 };
 async function handle(
   request: Request,
@@ -21,3 +24,4 @@ async function handle(
   return proxy(request, path, allowed, true);
 }
 export { handle as GET, handle as POST, handle as PUT, handle as PATCH };
+

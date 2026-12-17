@@ -1,3 +1,4 @@
+import { PortfolioStandby } from "@/components/portfolio/standby";
 import { getContent } from "@/lib/content";
 import {
   TechStack,
@@ -7,7 +8,9 @@ import {
 import { ArrowUpRight, MapPin } from "lucide-react";
 export const metadata = { title: "About me" };
 export default async function About() {
-  const { profile, skills, services } = await getContent();
+  const content = await getContent().catch(() => null);
+  if (!content) return <PortfolioStandby retry embedded />;
+  const { profile, skills, services } = content;
   return (
     <>
       <section className="container page-intro">
@@ -49,3 +52,4 @@ export default async function About() {
     </>
   );
 }
+

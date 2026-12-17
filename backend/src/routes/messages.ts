@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { messageSchema } from "../schema.js";
 import { query, rateLimit } from "../db.js";
 import { sameOrigin, readJson, rateKey } from "../http.js";
+import { notifyNewInquiry } from "../push.js";
 export async function POST(request: Request) {
   if (!sameOrigin(request, "portfolio"))
     return Response.json(
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
       "INSERT INTO inquiries (id, name, email, service, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
       [randomUUID(), name, email, service, message, "new", Date.now()],
     );
+    await notifyNewInquiry();
     return Response.json({ ok: true }, { status: 201 });
   } catch {
     return Response.json(
@@ -42,3 +44,4 @@ export async function POST(request: Request) {
     );
   }
 }
+
