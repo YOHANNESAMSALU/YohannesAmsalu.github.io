@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import type { Inquiry, PortfolioContent, Project } from "@/lib/schema";
-import { InstallStudioButton } from "./pwa";
+import { InquiryNotifications } from "./inquiry-notifications";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type Tab = "Overview" | "Projects" | "Profile" | "Toolkit & services" | "Inbox";
@@ -122,6 +122,14 @@ export function Dashboard({
   const [editing, setEditing] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [inboxFilter, setInboxFilter] = useState("active");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "inbox") setTab("Inbox");
+    function onNotification(event: MessageEvent) {
+      if (event.data?.type === "STUDIO_OPEN_INBOX") setTab("Inbox");
+    }
+    navigator.serviceWorker?.addEventListener("message", onNotification);
+    return () => navigator.serviceWorker?.removeEventListener("message", onNotification);
+  }, []);
   useEffect(() => {
     function beforeUnload(e: BeforeUnloadEvent) {
       if (dirty) e.preventDefault();
@@ -345,6 +353,7 @@ export function Dashboard({
             </button>
           </div>
         </header>
+        <InquiryNotifications initialMessages={initialMessages} setMessages={setMessages} visible={tab === "Overview" || tab === "Inbox"} />
         {notice && (
           <p className="notice success" role="status">
             <Check size={17} />
@@ -377,7 +386,6 @@ export function Dashboard({
                 </button>
                 <span aria-hidden="true">✳</span>
               </div>
-              <InstallStudioButton />
               <div className="admin-stats">
                 <div>
                   <Folder />

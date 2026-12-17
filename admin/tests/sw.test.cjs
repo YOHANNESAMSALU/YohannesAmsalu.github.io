@@ -57,3 +57,47 @@ test("HTTP server errors stay intact rather than serving possibly stale data", a
   const original = new Response("Unavailable", { status: 503 });
   assert.equal(await worker(() => Promise.resolve(original))(nav()), original);
 });
+
+test("notification click focuses the existing Studio and opens its inbox", async () => {
+  const handlers = new Map();
+  let focused = false;
+  let posted;
+  const client = {
+    url: "https://studio.example/",
+    focus: async () => { focused = true; },
+    postMessage: message => { posted = message; },
+  };
+  const self = {
+    location: { origin: "https://studio.example" },
+    addEventListener: (name, handler) => handlers.set(name, handler),
+    clients: { matchAll: async () => [client], openWindow: async () => assert.fail("should focus Studio") },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../public/sw.js"), "utf8"), { self, URL, Response });
+  let promise;
+  let closed = false;
+  handlers.get("notificationclick")({
+    notification: { close() { closed = true; } },
+    waitUntil(value) { promise = value; },
+  });
+  await promise;
+  assert.equal(closed, true);
+  assert.equal(focused, true);
+  assert.equal(posted.type, "STUDIO_OPEN_INBOX");
+});
+test("notification click opens only a fixed same-origin inbox URL", async () => {
+  const handlers = new Map();
+  let target;
+  const self = {
+    location: { origin: "https://studio.example" },
+    addEventListener: (name, handler) => handlers.set(name, handler),
+    clients: { matchAll: async () => [], openWindow: async url => { target = url; } },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../public/sw.js"), "utf8"), { self, URL, Response });
+  let promise;
+  handlers.get("notificationclick")({
+    notification: { close() {}, data: { url: "https://untrusted.example" } },
+    waitUntil(value) { promise = value; },
+  });
+  await promise;
+  assert.equal(target, "/?tab=inbox");
+});

@@ -40,3 +40,19 @@ self.addEventListener("fetch", (event) => {
     ),
   );
 });
+
+// Only navigate to a known same-origin inbox URL; notification payload is generic.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+        await client.focus();
+        client.postMessage({ type: "STUDIO_OPEN_INBOX" });
+        return;
+      }
+    }
+    await self.clients.openWindow("/?tab=inbox");
+  })());
+});
