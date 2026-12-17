@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import type { Inquiry, PortfolioContent, Project } from "@/lib/schema";
+import { InstallStudioButton } from "./pwa";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type Tab = "Overview" | "Projects" | "Profile" | "Toolkit & services" | "Inbox";
@@ -376,6 +377,7 @@ export function Dashboard({
                 </button>
                 <span aria-hidden="true">✳</span>
               </div>
+              <InstallStudioButton />
               <div className="admin-stats">
                 <div>
                   <Folder />
@@ -998,3 +1000,4 @@ export function Dashboard({
     </div>
   );
 }
+

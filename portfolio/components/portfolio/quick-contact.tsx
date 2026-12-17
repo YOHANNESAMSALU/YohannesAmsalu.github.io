@@ -33,8 +33,7 @@ export function QuickContact({
   }, [open]);
   return (
     <div className="quick-contact" ref={ref}>
-      {open && (
-        <div className="quick-panel" id="quick-panel">
+      <div className={`quick-panel ${open ? "quick-panel-open" : ""}`} id="quick-panel" inert={!open}>
           <span className="eyebrow">A conversation starts here</span>
           <h3>Have something in mind?</h3>
           <p>Tell me about your next project.</p>
@@ -60,7 +59,6 @@ export function QuickContact({
             Send a message <ArrowUpRight size={16} />
           </Link>
         </div>
-      )}
       <button
         ref={trigger}
         className="quick-trigger"
@@ -76,3 +74,4 @@ export function QuickContact({
     </div>
   );
 }
+

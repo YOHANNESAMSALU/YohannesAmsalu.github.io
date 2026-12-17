@@ -2770,3 +2770,12 @@ textarea {
     padding: 20px;
   }
 }
+
+
+/* Install Studio: only the private admin frontend imports this stylesheet. */
+.studio-install { margin: 20px 0; max-width: 100%; }
+.login-page > .studio-install { margin: 0; }
+.studio-install-button { min-height: 44px; gap: 9px; }
+.studio-install-help { margin-top: 12px; max-width: 480px; background: var(--surface); border: 1px solid var(--line); padding: 16px; border-radius: 10px; }
+.studio-install-help p { margin: 0 0 10px; font-size: 13px; }
+.studio-install-help p:last-child { margin: 0; }

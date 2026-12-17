@@ -1,11 +1,14 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, CheckCircle2, Loader2 } from "lucide-react";
 export function ContactForm() {
   const [state, setState] = useState<"idle" | "sending" | "success">("idle");
   const [error, setError] = useState("");
+  const successRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (state === "success") successRef.current?.focus(); }, [state]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (state === "sending") return;
     const form = e.currentTarget;
     setState("sending");
     setError("");
@@ -30,7 +33,7 @@ export function ContactForm() {
   }
   if (state === "success")
     return (
-      <div className="contact-success" role="status">
+      <div ref={successRef} tabIndex={-1} className="contact-success" role="status">
         <CheckCircle2 size={44} />
         <h2>Message received.</h2>
         <p>
@@ -43,7 +46,7 @@ export function ContactForm() {
       </div>
     );
   return (
-    <form className="contact-form" onSubmit={submit}>
+    <form className="contact-form" onSubmit={submit} aria-busy={state === "sending"}>
       <div className="form-row">
         <label>
           Your name
@@ -123,3 +126,4 @@ export function ContactForm() {
     </form>
   );
 }
+

@@ -1,9 +1,16 @@
 import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import { StudioPwa } from "@/components/admin/pwa";
 import { themeScript } from "@/lib/theme";
-export const metadata = {
+export const metadata: Metadata = {
   title: "Portfolio studio | Yohannes Amsalu",
+  applicationName: "Portfolio Studio",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Studio", statusBarStyle: "default" },
+  icons: { apple: "/icons/studio-180.png" },
   robots: { index: false, follow: false },
 };
+export const viewport: Viewport = { themeColor: "#0A0A0A" };
 export const dynamic = "force-dynamic";
 export default function RootLayout({
   children,
@@ -23,9 +30,10 @@ export default function RootLayout({
           Skip to content
         </a>
         <main id="main" className="admin-root">
-          {children}
+          <StudioPwa>{children}</StudioPwa>
         </main>
       </body>
     </html>
   );
 }
+
