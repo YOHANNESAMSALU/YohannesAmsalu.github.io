@@ -56,3 +56,17 @@ self.addEventListener("notificationclick", (event) => {
     await self.clients.openWindow("/?tab=inbox");
   })());
 });
+
+// Server-authenticated Web Push can wake the worker even with Studio closed.
+self.addEventListener("push", (event) => {
+  event.waitUntil((async () => {
+    // Do not trust or display arbitrary payload content.
+    await self.registration.showNotification("New portfolio inquiry", {
+      body: "Open Studio to view your inbox.",
+      icon: "/icons/studio-192.png",
+      badge: "/icons/studio-192.png",
+    });
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) client.postMessage({ type: "STUDIO_NEW_INQUIRY" });
+  })());
+});

@@ -101,3 +101,21 @@ test("notification click opens only a fixed same-origin inbox URL", async () => 
   await promise;
   assert.equal(target, "/?tab=inbox");
 });
+
+test("closed-app push always shows a generic notification without inquiry details", async () => {
+  const handlers = new Map();
+  let notification;
+  const self = {
+    location: { origin: "https://studio.example" },
+    addEventListener: (name, handler) => handlers.set(name, handler),
+    registration: { showNotification: async (title, options) => { notification = { title, options }; } },
+    clients: { matchAll: async () => [] },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../public/sw.js"), "utf8"), { self, URL, Response });
+  let promise;
+  handlers.get("push")({ data: { json: () => ({ secret: "private inquiry" }) }, waitUntil(value) { promise = value; } });
+  await promise;
+  assert.equal(notification.title, "New portfolio inquiry");
+  assert.equal(notification.options.body, "Open Studio to view your inbox.");
+  assert.doesNotMatch(JSON.stringify(notification), /private inquiry/);
+});

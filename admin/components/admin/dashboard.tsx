@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import type { Inquiry, PortfolioContent, Project } from "@/lib/schema";
-import { InquiryNotifications } from "./inquiry-notifications";
+import { InquiryNotifications, disableInquiryPush } from "./inquiry-notifications";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type Tab = "Overview" | "Projects" | "Profile" | "Toolkit & services" | "Inbox";
@@ -224,6 +224,8 @@ export function Dashboard({
   async function logout() {
     if (dirty && !window.confirm("Leave without saving your changes?")) return;
     try {
+      // Disabling this device does not disable other subscribed devices.
+      await disableInquiryPush().catch(() => {});
       const response = await fetch("/api/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error("Unable to sign out. Try again.");
       router.replace("/login");
@@ -353,7 +355,7 @@ export function Dashboard({
             </button>
           </div>
         </header>
-        <InquiryNotifications initialMessages={initialMessages} setMessages={setMessages} visible={tab === "Overview" || tab === "Inbox"} />
+        <InquiryNotifications setMessages={setMessages} visible={tab === "Overview" || tab === "Inbox"} />
         {notice && (
           <p className="notice success" role="status">
             <Check size={17} />

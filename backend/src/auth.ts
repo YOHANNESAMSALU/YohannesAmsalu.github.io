@@ -40,17 +40,19 @@ function tokenFrom(request: Request) {
     ?.slice(sessionCookie.length + 1);
 }
 
-export async function isAuthenticated(request: Request) {
+export async function authenticatedAdmin(request: Request) {
   const token = tokenFrom(request);
-  if (!token || !/^[a-f0-9]{64}$/.test(token)) return false;
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
   const { rows } = await query(
-    "SELECT s.credential_version, u.password_hash FROM sessions s JOIN admin_users u ON u.id = s.admin_id WHERE s.id = ? AND s.expires_at > ?",
+    "SELECT s.admin_id, s.credential_version, u.password_hash FROM sessions s JOIN admin_users u ON u.id = s.admin_id WHERE s.id = ? AND s.expires_at > ?",
     [digest(token), Date.now()],
   );
-  return (
-    rows.length === 1 &&
-    rows[0].credential_version === digest(String(rows[0].password_hash))
-  );
+  const row = rows[0];
+  if (rows.length !== 1 || row.credential_version !== digest(String(row.password_hash))) return null;
+  return { id: String(row.admin_id), credentialVersion: String(row.credential_version) };
+}
+export async function isAuthenticated(request: Request) {
+  return Boolean(await authenticatedAdmin(request));
 }
 
 function cookie(value: string, maxAge: number) {
@@ -78,3 +80,4 @@ export async function destroySession(request: Request) {
     await query("DELETE FROM sessions WHERE id = ?", [digest(token)]);
   return cookie("", 0);
 }
+

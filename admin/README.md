@@ -19,6 +19,6 @@ The installed app opens the existing authenticated Studio. It uses the same back
 
 Test using a production build (`npm run build && npm start`), not the development server. Localhost is suitable for testing the service worker, but deployed installations require HTTPS.
 
-### Inquiry notifications
+### Inquiry notifications (Web Push)
 
-In the authenticated dashboard, select **Enable notifications** and grant browser permission. Studio checks the authenticated inbox every 30 seconds while the app is running (background timers may be throttled by the operating system). Newly arrived unread inquiries produce a generic device notification; clicking it opens the inbox. The opt-in preference is stored on the device, but message details are not saved in browser storage. Turn off notifications at any time. Fully closed app delivery is not supported by this polling mode.
+After configuring the backend as documented in `backend/README.md`, sign in to Studio and select **Enable notifications** in Overview or Inbox. Grant the browser permission. Each opted-in device can receive generic alerts even when the app is closed, subject to operating system and browser delivery policies. No inquiry details or tokens are included in the push payload. Clicking opens the inbox; sign-out attempts to unsubscribe this device. Use **Turn off notifications** to unsubscribe explicitly.
