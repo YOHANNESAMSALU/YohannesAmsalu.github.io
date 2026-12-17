@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { PortfolioContent } from "@/lib/schema";
 import { ProjectCard } from "./project-card";
+import { Reveal } from "@/components/motion/reveal";
 export function SectionHeading({
   number,
   label,
@@ -84,6 +85,7 @@ export function Hero({ profile }: { profile: PortfolioContent["profile"] }) {
             />
           )}
           <span className="portrait-star">✳</span>
+          <div className="portrait-tint" aria-hidden="true" />
           <div className="portrait-caption">
             <span>
               {profile.name}
@@ -111,36 +113,7 @@ export function Hero({ profile }: { profile: PortfolioContent["profile"] }) {
 function ArrowRightIcon() {
   return <span aria-hidden="true">↗</span>;
 }
-export function StackStrip({ skills }: { skills: PortfolioContent["skills"] }) {
-  return (
-    <div className="stack-strip">
-      <div className="container">
-        <span className="eyebrow">THE TOOLS BEHIND THE WORK</span>
-        <div>
-          {skills
-            .flatMap((s) => s.items)
-            .slice(0, 10)
-            .map((skill, i) => (
-              <span key={skill}>
-                <b className={`stack-symbol symbol-${i % 4}`}>
-                  {skill === "React.js"
-                    ? "⚛"
-                    : skill === "Next.js"
-                      ? "N"
-                      : skill === "TypeScript"
-                        ? "TS"
-                        : skill === "JavaScript"
-                          ? "JS"
-                          : "⌘"}
-                </b>
-                {skill}
-              </span>
-            ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+export { StackStrip } from "./stack-strip";
 export function SelectedWork({
   projects,
 }: {
@@ -157,11 +130,11 @@ export function SelectedWork({
           All projects <ArrowUpRight size={18} />
         </Link>
       </SectionHeading>
-      <div className="project-grid">
+      <div className="project-grid featured-grid">
         {projects
           .filter((p) => p.published && p.featured)
           .map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
+            <Reveal key={project.id} delay={Math.min(i % 3 * 80, 160)}><ProjectCard project={project} index={i} /></Reveal>
           ))}
       </div>
     </section>
@@ -191,14 +164,14 @@ export function Services({
           {services.map((service, i) => {
             const Icon = icons[i % icons.length];
             return (
-              <article key={service.title}>
+              <Reveal key={service.title} delay={Math.min(i * 80, 240)} className="service-reveal"><article>
                 <span className="service-top">
                   <Icon size={26} />
                   <span>0{i + 1}</span>
                 </span>
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
-              </article>
+              </article></Reveal>
             );
           })}
         </div>
@@ -248,7 +221,7 @@ export function TechStack({ skills }: { skills: PortfolioContent["skills"] }) {
       </SectionHeading>
       <div className="skill-groups">
         {skills.map((group, i) => (
-          <div className="skill-group" key={group.category}>
+          <Reveal className="skill-group" key={group.category} delay={Math.min(i * 80, 240)}>
             <span className="eyebrow">
               0{i + 1} / {group.category}
             </span>
@@ -257,7 +230,7 @@ export function TechStack({ skills }: { skills: PortfolioContent["skills"] }) {
                 <span key={skill}>{skill}</span>
               ))}
             </div>
-          </div>
+          </Reveal>
         ))}
       </div>
     </section>
@@ -323,3 +296,4 @@ export function Footer({ profile }: { profile: PortfolioContent["profile"] }) {
     </footer>
   );
 }
+

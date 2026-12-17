@@ -1,3 +1,4 @@
+import { PortfolioStandby } from "@/components/portfolio/standby";
 import { getContent } from "@/lib/content";
 import {
   Hero,
@@ -9,7 +10,8 @@ import {
   ContactBanner,
 } from "@/components/portfolio/sections";
 export default async function Home() {
-  const content = await getContent();
+  const content = await getContent().catch(() => null);
+  if (!content) return <PortfolioStandby retry embedded />;
   return (
     <>
       <Hero profile={content.profile} />
@@ -22,3 +24,4 @@ export default async function Home() {
     </>
   );
 }
+

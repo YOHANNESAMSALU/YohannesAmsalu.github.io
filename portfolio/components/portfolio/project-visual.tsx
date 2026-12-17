@@ -9,8 +9,8 @@ export function ProjectVisual({
   project: Project;
   large?: boolean;
 }) {
-  const [failed, setFailed] = useState(false);
-  if (project.image && !failed)
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  if (project.image && failedImage !== project.image)
     return (
       <div className={`browser-preview ${large ? "large" : ""}`}>
         <div className="browser-chrome">
@@ -26,8 +26,9 @@ export function ProjectVisual({
         <img
           src={project.image}
           alt={`${project.title} interface`}
-          loading="lazy"
-          onError={() => setFailed(true)}
+          loading={large ? "eager" : "lazy"}
+          decoding="async"
+          onError={() => setFailedImage(project.image)}
         />
       </div>
     );
@@ -92,3 +93,4 @@ export function ProjectVisual({
     </div>
   );
 }
+

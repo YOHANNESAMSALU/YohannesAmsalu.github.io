@@ -1,3 +1,4 @@
+import { PortfolioStandby } from "@/components/portfolio/standby";
 import { getContent } from "@/lib/content";
 import { ProjectGrid } from "@/components/portfolio/project-grid";
 import { ContactBanner } from "@/components/portfolio/sections";
@@ -7,7 +8,9 @@ export const metadata = {
     "Ecommerce, digital QR menus, and practical web applications by Yohannes Amsalu.",
 };
 export default async function Projects() {
-  const { projects } = await getContent();
+  const content = await getContent().catch(() => null);
+  if (!content) return <PortfolioStandby retry embedded />;
+  const { projects } = content;
   return (
     <>
       <section className="container page-intro">
@@ -31,3 +34,4 @@ export default async function Projects() {
     </>
   );
 }
+

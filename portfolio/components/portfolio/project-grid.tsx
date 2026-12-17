@@ -30,7 +30,8 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
           </button>
         ))}
       </div>
-      <div className="project-grid">
+      <p className="sr-only" role="status">{filtered.length} {filtered.length === 1 ? "project" : "projects"} shown</p>
+      <div className="project-grid filter-grid" key={filter}>
         {filtered.map((project, index) => (
           <ProjectCard project={project} index={index} key={project.id} />
         ))}
@@ -41,3 +42,4 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
     </>
   );
 }
+
