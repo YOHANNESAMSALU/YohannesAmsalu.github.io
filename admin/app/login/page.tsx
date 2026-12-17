@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getAuthStatus } from "@/lib/backend";
 import { LoginForm } from "@/components/admin/login-form";
+import { InstallStudioButton } from "@/components/admin/pwa";
 import { ThemeToggle } from "@/components/theme-toggle";
 export default async function Login() {
   const auth = await getAuthStatus();
@@ -18,9 +19,11 @@ export default async function Login() {
         <span>Portfolio studio</span>
       </a>
       <LoginForm configured={auth.configured} />
+      <InstallStudioButton />
       <a className="text-link" href={portfolioUrl}>
         ← Back to portfolio
       </a>
     </div>
   );
 }
+

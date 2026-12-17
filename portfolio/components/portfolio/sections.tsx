@@ -289,9 +289,6 @@ export function Footer({ profile }: { profile: PortfolioContent["profile"] }) {
           © {new Date().getFullYear()} {profile.name}
         </span>
         <span>Built with Next.js & a little curiosity.</span>
-        <a href={process.env.ADMIN_URL!}>
-          Studio <ArrowUpRight size={12} />
-        </a>
       </div>
     </footer>
   );
